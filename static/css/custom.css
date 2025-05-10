@@ -1,0 +1,116 @@
+/* Custom CSS for Honeypot Log Analysis System */
+
+/* Log preview styling */
+.log-preview, .log-content {
+    background-color: #1a1a1a !important;
+    border-radius: 4px;
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.log-preview {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Card styling */
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* Custom badge colors for attack types */
+.badge-ssh {
+    background-color: #dc3545 !important;
+}
+
+.badge-sql {
+    background-color: #fd7e14 !important;
+}
+
+.badge-xss {
+    background-color: #6f42c1 !important;
+}
+
+.badge-malware {
+    background-color: #d63384 !important;
+}
+
+/* Footer styling */
+.footer {
+    margin-top: 2rem;
+    padding: 1rem 0;
+    background-color: #212529;
+}
+
+/* IPFS and Blockchain section styling */
+.ipfs-hash, .tx-hash {
+    word-break: break-all;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+}
+
+/* Custom Alert Styling */
+.alert {
+    border-left: 4px solid;
+}
+
+.alert-success {
+    border-left-color: #198754;
+}
+
+.alert-danger {
+    border-left-color: #dc3545;
+}
+
+.alert-info {
+    border-left-color: #0dcaf0;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+}
+
+/* Make tables more readable on dark background */
+.table {
+    color: #e0e0e0;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.075);
+}
+
+/* Custom scrollbar for log preview/content */
+.log-preview::-webkit-scrollbar,
+.log-content::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.log-preview::-webkit-scrollbar-track,
+.log-content::-webkit-scrollbar-track {
+    background: #2c2c2c;
+}
+
+.log-preview::-webkit-scrollbar-thumb,
+.log-content::-webkit-scrollbar-thumb {
+    background-color: #6c757d;
+    border-radius: 4px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}

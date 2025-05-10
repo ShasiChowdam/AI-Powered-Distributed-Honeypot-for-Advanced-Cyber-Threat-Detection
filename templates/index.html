@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="mb-3">AI-Driven Distributed Honeypot Log Analysis</h1>
+                        <p class="lead">
+                            Upload your honeypot logs for AI-based classification, decentralized storage, and blockchain verification.
+                        </p>
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button class="btn btn-primary me-md-2" type="button" data-bs-toggle="collapse" data-bs-target="#uploadCollapse">
+                                <i class="fas fa-upload"></i> Upload Log
+                            </button>
+                            <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-history"></i> View History
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-none d-md-block text-center">
+                        <img src="https://pixabay.com/get/g4c06c09247f2c1939f31b2505c02c219da54cda6940fcd7175f1f0272c626e85a12e2c6fe7a334289e18074b4d5b39d4566311f31b190336b51b31ea17e47f0f_1280.jpg" alt="Cybersecurity Dashboard" class="img-fluid rounded" style="max-height: 200px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="collapse mb-4" id="uploadCollapse">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-file-upload"></i> Upload Honeypot Log</h5>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label">Select a log file (.txt)</label>
+                    <input class="form-control" type="file" id="file" name="file" accept=".txt" required>
+                    <div class="form-text">Max file size: 16MB</div>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload and Analyze
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if analysis %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-robot"></i> AI Classification Result</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h4 class="d-flex align-items-center">
+                        <span class="badge bg-danger me-2">Attack Type</span>
+                        {{ analysis.attack_type }}
+                    </h4>
+                </div>
+                <div class="mb-3">
+                    <h6>Log File: {{ analysis.filename }}</h6>
+                    <p class="text-muted">Analyzed on: {{ analysis.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</p>
+                </div>
+                <div class="mb-3">
+                    <h6>Log Preview:</h6>
+                    <div class="log-preview p-2 bg-dark">
+                        <pre class="mb-0">{{ log_preview }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Distributed Storage & Integrity</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-database"></i> IPFS Storage</h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ analysis.ipfs_hash }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ analysis.ipfs_hash }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2">
+                        <a href="{{ analysis.ipfs_url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-external-link-alt"></i> View on IPFS Gateway
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-link"></i> Blockchain Verification</h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ analysis.tx_hash }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ analysis.tx_hash }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2">
+                        <a href="{{ analysis.tx_url }}" target="_blank" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-external-link-alt"></i> View on Etherscan
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-file-contract"></i> Smart Contract</h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ analysis.contract_address }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ analysis.contract_address }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-file-alt"></i> Complete Log Content</h5>
+            </div>
+            <div class="card-body">
+                <div class="log-content p-2 bg-dark overflow-auto" style="max-height: 400px;">
+                    <pre class="mb-0">{{ log_content }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle"></i> About This System</h5>
+                <p class="card-text">
+                    This distributed system performs AI-based analysis of honeypot logs with a focus on:
+                </p>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item bg-transparent"><i class="fas fa-brain text-primary me-2"></i> AI-based attack classification</li>
+                    <li class="list-group-item bg-transparent"><i class="fas fa-database text-success me-2"></i> Decentralized storage with IPFS</li>
+                    <li class="list-group-item bg-transparent"><i class="fas fa-link text-warning me-2"></i> Tamper-proof logging with blockchain</li>
+                    <li class="list-group-item bg-transparent"><i class="fas fa-chart-bar text-info me-2"></i> Comprehensive analysis reports</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-network"></i> Distributed Systems Architecture</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="https://pixabay.com/get/gdb9ab25e31290f5fd813e85021889cd23c73808c7d25cdb110409937308d65b8818371f2254541bb0ad0b97c859ecff936de4758de1593ee444a03c452a13807_1280.jpg" alt="Distributed Systems" class="img-fluid rounded mb-3" style="max-height: 200px;">
+                <p class="card-text">
+                    HoneySense is built on distributed systems principles, ensuring high availability, 
+                    fault tolerance, and data integrity through decentralized storage and blockchain verification.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Distributed Systems Security Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 bg-dark">
+                            <div class="card-body text-center">
+                                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">AI Classification</h5>
+                                <p class="card-text">Intelligent pattern recognition to identify attack types and behaviors.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 bg-dark">
+                            <div class="card-body text-center">
+                                <i class="fas fa-database fa-3x text-success mb-3"></i>
+                                <h5 class="card-title">IPFS Storage</h5>
+                                <p class="card-text">Content-addressed, distributed storage for immutable log preservation.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 bg-dark">
+                            <div class="card-body text-center">
+                                <i class="fas fa-link fa-3x text-warning mb-3"></i>
+                                <h5 class="card-title">Blockchain Integrity</h5>
+                                <p class="card-text">Tamper-evident verification using Ethereum smart contracts.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
