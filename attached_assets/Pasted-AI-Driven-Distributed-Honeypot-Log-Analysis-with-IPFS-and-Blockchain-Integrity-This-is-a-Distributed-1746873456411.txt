@@ -1,0 +1,89 @@
+AI-Driven Distributed Honeypot Log Analysis with IPFS and Blockchain Integrity
+This is a Distributed Systems project (not cybersecurity-focused), and it must reflect DS principles like:
+
+Decentralized file storage using IPFS
+
+Distributed logging and AI-based processing
+
+Blockchain-based tamper-proof logging
+
+Modular architecture and system scalability
+
+✅ Required Functionalities to Implement
+Please build the entire app using Python and Flask (not TypeScript or TSX files).
+
+🔹 1. Log Upload + Preview
+Allow uploading a .txt file (e.g., honeypot_logs.txt)
+
+Show a preview of the log in the UI
+
+🔹 2. AI-Based Classification
+Use a Python script (rule-based or ML) to classify the attack type
+
+Show the detected type (e.g., SSH Brute Force, Malware Upload)
+
+🔹 3. IPFS Integration
+Upload the log to IPFS via Pinata API or Web3.Storage
+
+Display the returned IPFS hash and a viewable public link
+
+🔹 4. Ethereum Blockchain Logging
+Use Web3.py + Infura + Ethereum Sepolia
+
+Store the IPFS hash in a deployed smart contract
+
+Display the Etherscan transaction link
+
+🔹 5. Flask UI Dashboard
+Create a responsive Flask web interface to:
+
+Upload logs
+
+Show classification result
+
+Show IPFS + Blockchain details
+
+Use only HTML/CSS + Flask Jinja templates
+
+❌ Do not use TSX, TypeScript, or React components
+
+🔧 Technical & Structural Requirements
+Maintain a clean, modular structure like:
+
+cpp
+Copy
+Edit
+project/
+├── app.py
+├── classifier.py
+├── ipfs_upload.py
+├── web3_store.py
+├── templates/
+├── static/
+├── honeypot_logs.txt
+├── requirements.txt
+└── README.md
+Ensure all code is in Python + Flask
+
+Do not use React/TSX or frontend frameworks that require Node.js
+
+If a database (e.g., SQLite) is needed, create it locally
+
+The entire project should:
+
+✅ Run fully in Replit
+
+✅ Be downloadable as ZIP
+
+✅ Be runnable locally in PyCharm or VSCode with pip install -r requirements.txt
+
+📝 Final Output Requirement
+Please clearly state in this chat:
+
+✅ Which features you implemented successfully
+
+❌ Which features (if any) were not implemented or require local environment (e.g., IPFS daemon)
+
+📁 How to download and run the project in PyCharm/VSCode
+
+🔄 Any .env, Infura keys, or API tokens that need to be se
