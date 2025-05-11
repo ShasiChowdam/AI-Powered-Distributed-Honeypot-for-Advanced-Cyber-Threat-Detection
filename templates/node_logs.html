@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_nodes') }}">Manage Nodes</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ node.node_name }} Logs</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-server"></i> Node Details: {{ node.node_name }}
+                </h5>
+                <span class="badge bg-{{ 'success' if node.status == 'active' else 'warning' if node.status == 'inactive' else 'danger' }}">
+                    {{ node.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>IP Address:</strong> {{ node.ip_address or 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Location:</strong> {{ node.location or 'Unknown' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Last Seen:</strong> {{ node.last_seen.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-list"></i> Logs from {{ node.node_name }}</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if logs %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Filename</th>
+                                <th>Attack Type</th>
+                                <th>Severity</th>
+                                <th>Captured</th>
+                                <th>Processed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.id }}</td>
+                                <td>{{ log.filename }}</td>
+                                <td>
+                                    <span class="badge bg-danger">{{ log.attack_type }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if log.severity == 'high' else 'warning' if log.severity == 'medium' else 'info' }}">
+                                        {{ log.severity }}
+                                    </span>
+                                </td>
+                                <td>{{ log.capture_time.strftime('%Y-%m-%d %H:%M:%S') if log.capture_time else 'Unknown' }}</td>
+                                <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('view_analysis', id=log.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        <a href="{{ log.ipfs_url }}" target="_blank" class="btn btn-sm btn-info">
+                                            <i class="fas fa-database"></i> IPFS
+                                        </a>
+                                        <a href="{{ log.tx_url }}" target="_blank" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-link"></i> BC
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-muted">No logs found for this node.</p>
+                    <div class="mt-3">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary me-2">
+                            <i class="fas fa-upload"></i> Upload Log
+                        </a>
+                        <form action="{{ url_for('process_logs_route') }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fas fa-sync"></i> Process Logs
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-chart-pie"></i> Attack Distribution</h5>
+            </div>
+            <div class="card-body">
+                {% if logs %}
+                {% set attack_counts = {} %}
+                {% for log in logs %}
+                    {% if log.attack_type in attack_counts %}
+                        {% set _ = attack_counts.update({log.attack_type: attack_counts[log.attack_type] + 1}) %}
+                    {% else %}
+                        {% set _ = attack_counts.update({log.attack_type: 1}) %}
+                    {% endif %}
+                {% endfor %}
+                
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="attackChart"></canvas>
+                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const ctx = document.getElementById('attackChart').getContext('2d');
+                        const data = {
+                            labels: [
+                                {% for attack_type, count in attack_counts.items() %}
+                                "{{ attack_type }}",
+                                {% endfor %}
+                            ],
+                            datasets: [{
+                                data: [
+                                    {% for attack_type, count in attack_counts.items() %}
+                                    {{ count }},
+                                    {% endfor %}
+                                ],
+                                backgroundColor: [
+                                    '#dc3545', '#fd7e14', '#ffc107', '#28a745', 
+                                    '#17a2b8', '#6610f2', '#6f42c1', '#e83e8c'
+                                ]
+                            }]
+                        };
+                        
+                        new Chart(ctx, {
+                            type: 'doughnut',
+                            data: data,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'right',
+                                        labels: {
+                                            color: '#e0e0e0'
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    });
+                </script>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No attack data available for this node.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-calendar-alt"></i> Timeline</h5>
+            </div>
+            <div class="card-body">
+                {% if logs %}
+                {% set timeline_data = {} %}
+                {% for log in logs %}
+                    {% set date_key = log.timestamp.strftime('%Y-%m-%d') %}
+                    {% if date_key in timeline_data %}
+                        {% set _ = timeline_data.update({date_key: timeline_data[date_key] + 1}) %}
+                    {% else %}
+                        {% set _ = timeline_data.update({date_key: 1}) %}
+                    {% endif %}
+                {% endfor %}
+                
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const ctx = document.getElementById('timelineChart').getContext('2d');
+                        const data = {
+                            labels: [
+                                {% for date, count in timeline_data.items() %}
+                                "{{ date }}",
+                                {% endfor %}
+                            ],
+                            datasets: [{
+                                label: 'Logs Count',
+                                data: [
+                                    {% for date, count in timeline_data.items() %}
+                                    {{ count }},
+                                    {% endfor %}
+                                ],
+                                backgroundColor: '#4e73df',
+                                borderColor: '#4e73df',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        };
+                        
+                        new Chart(ctx, {
+                            type: 'line',
+                            data: data,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            color: '#e0e0e0'
+                                        },
+                                        grid: {
+                                            color: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    },
+                                    x: {
+                                        ticks: {
+                                            color: '#e0e0e0'
+                                        },
+                                        grid: {
+                                            color: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    }
+                                },
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        });
+                    });
+                </script>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No timeline data available for this node.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}

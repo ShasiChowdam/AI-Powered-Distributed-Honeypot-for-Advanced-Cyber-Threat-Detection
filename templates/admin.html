@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Stats Cards -->
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm bg-info text-white">
+            <div class="card-body text-center">
+                <h6 class="text-uppercase font-weight-bold">Total Logs</h6>
+                <h1 class="display-4">{{ stats.total_logs }}</h1>
+                <p class="mb-0"><i class="fas fa-file-alt"></i> Log entries</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm bg-primary text-white">
+            <div class="card-body text-center">
+                <h6 class="text-uppercase font-weight-bold">Honeypot Nodes</h6>
+                <h1 class="display-4">{{ stats.total_nodes }}</h1>
+                <p class="mb-0"><i class="fas fa-server"></i> Active nodes</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm bg-danger text-white">
+            <div class="card-body text-center">
+                <h6 class="text-uppercase font-weight-bold">Attack Types</h6>
+                <h1 class="display-4">{{ stats.attack_types|length }}</h1>
+                <p class="mb-0"><i class="fas fa-bug"></i> Unique threats</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm bg-success text-white">
+            <div class="card-body text-center">
+                <h6 class="text-uppercase font-weight-bold">High Severity</h6>
+                {% set high_count = 0 %}
+                {% for severity in stats.severity_distribution %}
+                    {% if severity[0] == 'high' %}
+                        {% set high_count = severity[1] %}
+                    {% endif %}
+                {% endfor %}
+                <h1 class="display-4">{{ high_count }}</h1>
+                <p class="mb-0"><i class="fas fa-exclamation-triangle"></i> Critical threats</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Quick Actions -->
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <form action="{{ url_for('process_logs_route') }}" method="POST">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-sync"></i> Process All Logs Now
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('admin_nodes') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-server"></i> Manage Honeypot Nodes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Automated Log Watcher Config -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-eye"></i> Log Watcher Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('update_watcher') }}" method="POST">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="auto_process" name="auto_process" {% if watcher_config.auto_process %}checked{% endif %}>
+                            <label class="form-check-label" for="auto_process">Enable Automated Log Processing</label>
+                        </div>
+                        <div class="form-text">When enabled, the system will automatically scan for new log files and process them.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="interval" class="form-label">Scan Interval (seconds)</label>
+                        <input type="number" class="form-control" id="interval" name="interval" value="{{ watcher_config.interval_seconds }}" min="10" max="3600">
+                        <div class="form-text">How often the system should check for new log files (minimum 10 seconds).</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Watch Directory</label>
+                        <input type="text" class="form-control" value="{{ watcher_config.watch_directory }}" readonly>
+                        <div class="form-text">Directory being monitored for new log files.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Last Scan</label>
+                        <input type="text" class="form-control" value="{{ watcher_config.last_check.strftime('%Y-%m-%d %H:%M:%S UTC') }}" readonly>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Configuration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Logs -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-clipboard-list"></i> Recent Logs</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_logs %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Attack Type</th>
+                                <th>Node</th>
+                                <th>Severity</th>
+                                <th>Time</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.id }}</td>
+                                <td>
+                                    <span class="badge bg-danger">{{ log.attack_type }}</span>
+                                </td>
+                                <td>
+                                    {% if log.node %}
+                                    <span class="badge bg-primary">{{ log.node.node_name }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">unknown</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if log.severity == 'high' else 'warning' if log.severity == 'medium' else 'info' }}">
+                                        {{ log.severity }}
+                                    </span>
+                                </td>
+                                <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_analysis', id=log.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-primary">View All Logs</a>
+                </div>
+                {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-muted">No logs found in the system.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">Upload Your First Log</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Attack Type Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-chart-pie"></i> Attack Type Distribution</h5>
+            </div>
+            <div class="card-body">
+                {% if stats.attack_types %}
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="attackChart"></canvas>
+                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const ctx = document.getElementById('attackChart').getContext('2d');
+                        const data = {
+                            labels: [
+                                {% for attack_type in stats.attack_types %}
+                                "{{ attack_type[0] }}",
+                                {% endfor %}
+                            ],
+                            datasets: [{
+                                data: [
+                                    {% for attack_type in stats.attack_types %}
+                                    {{ attack_type[1] }},
+                                    {% endfor %}
+                                ],
+                                backgroundColor: [
+                                    '#dc3545', '#fd7e14', '#ffc107', '#28a745', 
+                                    '#17a2b8', '#6610f2', '#6f42c1', '#e83e8c'
+                                ]
+                            }]
+                        };
+                        
+                        new Chart(ctx, {
+                            type: 'doughnut',
+                            data: data,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'right',
+                                        labels: {
+                                            color: '#e0e0e0'
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    });
+                </script>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No attack data available yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Node Activity -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-white"><i class="fas fa-network-wired"></i> Node Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if stats.node_activity %}
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="nodeChart"></canvas>
+                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const ctx = document.getElementById('nodeChart').getContext('2d');
+                        const data = {
+                            labels: [
+                                {% for node in stats.node_activity %}
+                                "{{ node[0] }}",
+                                {% endfor %}
+                            ],
+                            datasets: [{
+                                label: 'Logs Count',
+                                data: [
+                                    {% for node in stats.node_activity %}
+                                    {{ node[1] }},
+                                    {% endfor %}
+                                ],
+                                backgroundColor: '#4e73df',
+                                borderColor: '#4e73df',
+                                borderWidth: 1
+                            }]
+                        };
+                        
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: data,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            color: '#e0e0e0'
+                                        },
+                                        grid: {
+                                            color: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    },
+                                    x: {
+                                        ticks: {
+                                            color: '#e0e0e0'
+                                        },
+                                        grid: {
+                                            color: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    }
+                                },
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        });
+                    });
+                </script>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No node activity data available yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
