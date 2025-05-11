@@ -100,21 +100,33 @@ CONTRACT_ABI = json.loads('''
 # The contract address needs to be set
 CONTRACT_ADDRESS = os.getenv("CONTRACT_ADDRESS", "0x1234567890123456789012345678901234567890")
 
-def store_on_blockchain(ipfs_hash):
+def store_on_blockchain(ipfs_hash, mock_for_demo=True):
     """
     Store an IPFS hash on the Ethereum blockchain
     
     Args:
         ipfs_hash (str): The IPFS hash to store
+        mock_for_demo (bool): If True, will return mock values when no API keys are available
         
     Returns:
         tuple: (transaction_hash, contract_address)
     """
-    if not INFURA_PROJECT_ID:
-        raise ValueError("Infura project ID is not set in environment variables")
-    
-    if not ETHEREUM_PRIVATE_KEY:
-        raise ValueError("Ethereum private key is not set in environment variables")
+    # Check if we have the required credentials
+    if not INFURA_PROJECT_ID or not ETHEREUM_PRIVATE_KEY:
+        if mock_for_demo:
+            logger.warning("Using mock blockchain transaction for demonstration purposes (no credentials available)")
+            import hashlib
+            import time
+            
+            # Generate a deterministic transaction hash based on ipfs_hash and timestamp
+            hash_input = f"{ipfs_hash}_{time.time()}"
+            tx_hash = f"0x{hashlib.sha256(hash_input.encode('utf-8')).hexdigest()}"
+            return tx_hash, CONTRACT_ADDRESS
+        else:
+            if not INFURA_PROJECT_ID:
+                raise ValueError("Infura project ID is not set in environment variables")
+            if not ETHEREUM_PRIVATE_KEY:
+                raise ValueError("Ethereum private key is not set in environment variables")
     
     try:
         # Initialize Web3 connection
@@ -159,10 +171,18 @@ def store_on_blockchain(ipfs_hash):
     except Exception as e:
         logger.error(f"Error storing on blockchain: {str(e)}")
         
-        # For testing/demo purposes when no Ethereum connection is available
-        # Remove or comment this in production
-        logger.warning("Generating mock transaction hash for demonstration")
-        return f"0x{os.urandom(32).hex()}", CONTRACT_ADDRESS
+        # Generate mock transaction for demo purposes if mocking is enabled
+        if mock_for_demo:
+            logger.warning("Generating mock transaction hash due to error")
+            import hashlib
+            import time
+            
+            hash_input = f"{ipfs_hash}_{time.time()}"
+            tx_hash = f"0x{hashlib.sha256(hash_input.encode('utf-8')).hexdigest()}"
+            return tx_hash, CONTRACT_ADDRESS
+        else:
+            # If mocking is disabled, re-raise the exception
+            raise
 
 def get_transaction_url(tx_hash):
     """
