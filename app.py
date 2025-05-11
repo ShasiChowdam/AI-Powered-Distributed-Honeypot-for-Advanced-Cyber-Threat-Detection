@@ -19,27 +19,40 @@ import ml_compare
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
-# Create Flask application
-app = Flask(__name__)
-app.secret_key = os.environ.get("SESSION_SECRET", "dev_secret_key")
-app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+def create_app(test_config=None):
+    """Create and configure the Flask application"""
+    # Create the Flask instance
+    app = Flask(__name__)
+    
+    # Load default config
+    app.secret_key = os.environ.get("SESSION_SECRET", "dev_secret_key")
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+    
+    # Configure the database
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///honeypot.db")
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_recycle": 300,
+        "pool_pre_ping": True,
+    }
+    app.config["UPLOAD_FOLDER"] = os.path.join(os.getcwd(), "uploads")
+    app.config["LOGS_FOLDER"] = os.path.join(os.getcwd(), "logs")
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB max file size
+    
+    # Override with test config if provided
+    if test_config:
+        app.config.update(test_config)
+    
+    # Ensure directories exist
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    os.makedirs(app.config["LOGS_FOLDER"], exist_ok=True)
+    
+    # Initialize the app with the extension
+    db.init_app(app)
+    
+    return app
 
-# Configure the database
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///honeypot.db")
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_recycle": 300,
-    "pool_pre_ping": True,
-}
-app.config["UPLOAD_FOLDER"] = os.path.join(os.getcwd(), "uploads")
-app.config["LOGS_FOLDER"] = os.path.join(os.getcwd(), "logs")
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB max file size
-
-# Ensure directories exist
-os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-os.makedirs(app.config["LOGS_FOLDER"], exist_ok=True)
-
-# Initialize the app with the extension
-db.init_app(app)
+# Create the Flask application
+app = create_app()
 
 # Add Jinja2 utility functions
 @app.template_filter('datetime')
