@@ -62,32 +62,58 @@ from ipfs_upload import upload_to_ipfs
 from web3_store import store_on_blockchain, get_transaction_url
 from models import LogAnalysis, HoneypotNode, LogWatcherConfig
 
-# Create all tables
+# Initialize database function
+def init_database():
+    """Initialize database and create required tables, nodes, and configurations."""
+    try:
+        # Create all tables
+        db.create_all()
+        
+        # Create default nodes if they don't exist
+        default_nodes = [
+            {"node_name": "node1", "ip_address": "192.168.1.101", "location": "New York"},
+            {"node_name": "node2", "ip_address": "192.168.1.102", "location": "London"},
+            {"node_name": "node3", "ip_address": "192.168.1.103", "location": "Tokyo"}
+        ]
+        
+        for node_data in default_nodes:
+            if not HoneypotNode.query.filter_by(node_name=node_data["node_name"]).first():
+                node = HoneypotNode(
+                    node_name=node_data["node_name"],
+                    ip_address=node_data["ip_address"],
+                    location=node_data["location"],
+                    status="active",
+                    last_seen=datetime.utcnow(),
+                    created_at=datetime.utcnow()
+                )
+                db.session.add(node)
+        
+        # Create default watcher config if it doesn't exist
+        if not LogWatcherConfig.query.first():
+            config = LogWatcherConfig(
+                watch_directory=app.config["LOGS_FOLDER"],
+                auto_process=False,
+                interval_seconds=300,
+                last_check=datetime.utcnow()
+            )
+            db.session.add(config)
+        
+        # Commit all changes
+        db.session.commit()
+        logger.info("Database initialized successfully")
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error initializing database: {str(e)}")
+
+# Create all tables and run init on startup
 with app.app_context():
-    db.create_all()
-    
-    # Create default nodes if they don't exist
-    default_nodes = [
-        {"node_name": "node1", "ip_address": "192.168.1.101", "location": "New York"},
-        {"node_name": "node2", "ip_address": "192.168.1.102", "location": "London"},
-        {"node_name": "node3", "ip_address": "192.168.1.103", "location": "Tokyo"}
-    ]
-    
-    for node_data in default_nodes:
-        if not HoneypotNode.query.filter_by(node_name=node_data["node_name"]).first():
-            node = HoneypotNode(**node_data)
-            db.session.add(node)
-    
-    # Create default watcher config if it doesn't exist
-    if not LogWatcherConfig.query.first():
-        config = LogWatcherConfig(
-            watch_directory=app.config["LOGS_FOLDER"],
-            auto_process=False,
-            interval_seconds=300
-        )
-        db.session.add(config)
-    
-    db.session.commit()
+    try:
+        db.create_all()
+        init_database()
+        logger.info("Initial database tables created and initialized")
+    except Exception as e:
+        logger.error(f"Error creating initial database tables: {str(e)}")
 
 # Import the log watcher after models
 from log_watcher import process_log_file, process_all_logs, start_watcher

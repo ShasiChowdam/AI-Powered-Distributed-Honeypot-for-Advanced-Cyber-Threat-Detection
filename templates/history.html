@@ -2,25 +2,102 @@
 
 {% block content %}
 <div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Analysis History</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Filter Controls -->
+<div class="row mb-4">
     <div class="col-md-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-history"></i> Analysis History</h5>
+        <div class="card">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-filter"></i> Filter Analysis Results</h5>
+                <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                    <i class="fas fa-sliders-h"></i> Show/Hide Filters
+                </button>
             </div>
-            <div class="card-body">
-                <p class="lead">View all your previous log analyses and their results.</p>
-                
+            <div class="card-body collapse" id="filterCollapse">
+                <form action="{{ url_for('history') }}" method="GET">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="node_id" class="form-label">Honeypot Node</label>
+                            <select class="form-select" id="node_id" name="node_id">
+                                <option value="">All Nodes</option>
+                                {% for node in nodes %}
+                                <option value="{{ node.id }}" {% if selected_node == node.id %}selected{% endif %}>
+                                    {{ node.node_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="attack_type" class="form-label">Attack Type</label>
+                            <select class="form-select" id="attack_type" name="attack_type">
+                                <option value="">All Attack Types</option>
+                                {% for attack_type in attack_types %}
+                                <option value="{{ attack_type }}" {% if selected_attack_type == attack_type %}selected{% endif %}>
+                                    {{ attack_type }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="severity" class="form-label">Severity</label>
+                            <select class="form-select" id="severity" name="severity">
+                                <option value="">All Severities</option>
+                                {% for severity in severity_levels %}
+                                <option value="{{ severity }}" {% if selected_severity == severity %}selected{% endif %}>
+                                    {{ severity|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('history') }}" class="btn btn-secondary">
+                            <i class="fas fa-sync"></i> Reset Filters
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis History Table -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Analysis History</h5>
+                <form action="{{ url_for('search_logs') }}" method="GET" class="d-flex">
+                    <input type="text" name="q" class="form-control me-2" placeholder="Search attacks...">
+                    <button type="submit" class="btn btn-light btn-sm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="card-body p-0">
                 {% if analyses %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover mb-0">
                         <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>Filename</th>
                                 <th>Attack Type</th>
+                                <th>Source Node</th>
+                                <th>Severity</th>
                                 <th>Timestamp</th>
-                                <th>IPFS</th>
-                                <th>Blockchain</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -32,35 +109,82 @@
                                 <td>
                                     <span class="badge bg-danger">{{ analysis.attack_type }}</span>
                                 </td>
-                                <td>{{ analysis.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
                                 <td>
-                                    <a href="{{ analysis.ipfs_url }}" target="_blank" class="btn btn-sm btn-outline-info" title="View on IPFS">
-                                        <i class="fas fa-external-link-alt"></i>
-                                    </a>
+                                    {% if analysis.node %}
+                                    <span class="badge bg-primary">{{ analysis.node.node_name }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">unknown</span>
+                                    {% endif %}
                                 </td>
                                 <td>
-                                    <a href="{{ analysis.tx_url }}" target="_blank" class="btn btn-sm btn-outline-warning" title="View on Etherscan">
-                                        <i class="fas fa-external-link-alt"></i>
-                                    </a>
+                                    <span class="badge bg-{{ 'danger' if analysis.severity == 'high' else 'warning' if analysis.severity == 'medium' else 'info' }}">
+                                        {{ analysis.severity }}
+                                    </span>
                                 </td>
+                                <td>{{ analysis.timestamp|datetime }}</td>
                                 <td>
-                                    <a href="{{ url_for('view_analysis', id=analysis.id) }}" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-eye"></i> View
-                                    </a>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('view_analysis', id=analysis.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ analysis.ipfs_url }}" target="_blank" class="btn btn-sm btn-info" title="View on IPFS">
+                                            <i class="fas fa-database"></i>
+                                        </a>
+                                        <a href="{{ analysis.tx_url }}" target="_blank" class="btn btn-sm btn-warning" title="View on Etherscan">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-                {% else %}
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> No analysis records found. Upload a log file to get started.
+                
+                <!-- Pagination -->
+                {% if pagination.pages > 1 %}
+                <div class="p-3">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('history', page=pagination.prev_num, node_id=selected_node, attack_type=selected_attack_type, severity=selected_severity) }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% for page_num in pagination.iter_pages(left_edge=2, right_edge=2, left_current=1, right_current=1) %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('history', page=page_num, node_id=selected_node, attack_type=selected_attack_type, severity=selected_severity) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('history', page=pagination.next_num, node_id=selected_node, attack_type=selected_attack_type, severity=selected_severity) }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
                 </div>
-                <div class="text-center mt-3">
-                    <a href="{{ url_for('index') }}" class="btn btn-primary">
-                        <i class="fas fa-upload"></i> Upload Log File
-                    </a>
+                {% endif %}
+                
+                {% else %}
+                <div class="p-5 text-center">
+                    <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                    <h5>No Analysis Records Found</h5>
+                    <p class="text-muted">No log analysis records matching your criteria were found.</p>
+                    <div class="mt-3">
+                        <a href="{{ url_for('index') }}#uploadSection" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Upload Log File
+                        </a>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary ms-2">
+                            <i class="fas fa-cogs"></i> Admin Dashboard
+                        </a>
+                    </div>
                 </div>
                 {% endif %}
             </div>
@@ -68,9 +192,10 @@
     </div>
 </div>
 
+<!-- Analysis Statistics -->
 <div class="row">
     <div class="col-md-12">
-        <div class="card border-0 shadow-sm">
+        <div class="card">
             <div class="card-header bg-dark">
                 <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Analysis Statistics</h5>
             </div>
@@ -78,59 +203,75 @@
                 {% if analyses %}
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <div class="card bg-dark text-center">
-                            <div class="card-body">
-                                <h5 class="card-title">Total Analyses</h5>
-                                <p class="display-4">{{ analyses|length }}</p>
+                        <div class="stats-card">
+                            <div class="icon text-info">
+                                <i class="fas fa-file-alt"></i>
                             </div>
+                            <div class="stats-value text-info">{{ pagination.total }}</div>
+                            <div class="stats-title">Total Analyses</div>
                         </div>
                     </div>
                     
-                    {% set attack_types = {} %}
+                    {% set attack_types_dict = {} %}
                     {% for analysis in analyses %}
-                        {% if analysis.attack_type in attack_types %}
-                            {% set _ = attack_types.update({analysis.attack_type: attack_types[analysis.attack_type] + 1}) %}
+                        {% if analysis.attack_type in attack_types_dict %}
+                            {% set _ = attack_types_dict.update({analysis.attack_type: attack_types_dict[analysis.attack_type] + 1}) %}
                         {% else %}
-                            {% set _ = attack_types.update({analysis.attack_type: 1}) %}
+                            {% set _ = attack_types_dict.update({analysis.attack_type: 1}) %}
                         {% endif %}
                     {% endfor %}
                     
                     <div class="col-md-4 mb-3">
-                        <div class="card bg-dark text-center">
-                            <div class="card-body">
-                                <h5 class="card-title">Attack Types</h5>
-                                <p class="display-4">{{ attack_types|length }}</p>
+                        <div class="stats-card">
+                            <div class="icon text-primary">
+                                <i class="fas fa-bug"></i>
                             </div>
+                            <div class="stats-value text-primary">{{ attack_types_dict|length }}</div>
+                            <div class="stats-title">Attack Types</div>
                         </div>
                     </div>
                     
-                    {% if attack_types %}
-                        {% set most_common_attack = attack_types|dictsort(by='value')|reverse|first %}
+                    {% if attack_types_dict %}
+                        {% set most_common = attack_types_dict|dictsort(by='value')|reverse|first %}
                         <div class="col-md-4 mb-3">
-                            <div class="card bg-dark text-center">
-                                <div class="card-body">
-                                    <h5 class="card-title">Most Common Attack</h5>
-                                    <p class="h5 mb-2">{{ most_common_attack[0] }}</p>
-                                    <p class="text-muted">{{ most_common_attack[1] }} occurrences</p>
+                            <div class="stats-card">
+                                <div class="icon text-danger">
+                                    <i class="fas fa-exclamation-triangle"></i>
                                 </div>
+                                <div class="stats-value text-danger">{{ most_common[0] }}</div>
+                                <div class="stats-title">Most Common Attack</div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-md-4 mb-3">
+                            <div class="stats-card">
+                                <div class="icon text-warning">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <div class="stats-value text-warning">-</div>
+                                <div class="stats-title">Most Common Attack</div>
                             </div>
                         </div>
                     {% endif %}
                 </div>
                 
+                {% if attack_types_dict %}
                 <div class="row mt-4">
-                    <div class="col-md-12">
+                    <div class="col-md-6">
                         <h5>Attack Type Distribution</h5>
-                        <ul class="list-group">
-                            {% for attack_type, count in attack_types|dictsort(by='value')|reverse %}
-                            <li class="list-group-item bg-dark d-flex justify-content-between align-items-center">
-                                {{ attack_type }}
-                                <span class="badge bg-primary rounded-pill">{{ count }}</span>
-                            </li>
-                            {% endfor %}
-                        </ul>
+                        <div class="chart-container" style="position: relative; height:250px;">
+                            <canvas id="attackChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Severity Distribution</h5>
+                        <div class="chart-container" style="position: relative; height:250px;">
+                            <canvas id="severityChart"></canvas>
+                        </div>
                     </div>
                 </div>
+                {% endif %}
+                
                 {% else %}
                 <div class="alert alert-info">
                     <i class="fas fa-info-circle"></i> No data available for statistics. Upload and analyze logs to see statistics.
@@ -140,4 +281,94 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if analyses and attack_types_dict %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Attack distribution chart
+        const attackCtx = document.getElementById('attackChart').getContext('2d');
+        const attackData = {
+            labels: [
+                {% for attack_type, count in attack_types_dict|dictsort(by='value')|reverse %}
+                "{{ attack_type }}",
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for attack_type, count in attack_types_dict|dictsort(by='value')|reverse %}
+                    {{ count }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#fd5d93', '#ff8d72', '#1d8cf8', '#00f2c3', 
+                    '#e14eca', '#6610f2', '#11cdef', '#fb6340'
+                ]
+            }]
+        };
+        
+        new Chart(attackCtx, {
+            type: 'doughnut',
+            data: attackData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#e0e0e0'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Severity distribution chart
+        const severityCtx = document.getElementById('severityChart').getContext('2d');
+        
+        {% set severity_counts = {'high': 0, 'medium': 0, 'low': 0} %}
+        {% for analysis in analyses %}
+            {% if analysis.severity %}
+                {% set _ = severity_counts.update({analysis.severity: severity_counts[analysis.severity] + 1}) %}
+            {% endif %}
+        {% endfor %}
+        
+        const severityData = {
+            labels: ['High', 'Medium', 'Low'],
+            datasets: [{
+                data: [
+                    {{ severity_counts.high }},
+                    {{ severity_counts.medium }},
+                    {{ severity_counts.low }}
+                ],
+                backgroundColor: [
+                    '#fd5d93',
+                    '#ff8d72',
+                    '#1d8cf8'
+                ]
+            }]
+        };
+        
+        new Chart(severityCtx, {
+            type: 'pie',
+            data: severityData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#e0e0e0'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
 {% endblock %}
