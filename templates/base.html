@@ -1,42 +1,65 @@
+<!--
+=========================================================
+* Black Dashboard - v1.0.1
+=========================================================
+
+* Product Page: https://www.creative-tim.com/product/black-dashboard
+* Copyright 2019 Creative Tim (https://www.creative-tim.com)
+
+* Coded by Creative Tim
+
+=========================================================
+
+* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+-->
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HoneySense - Distributed Honeypot Log Analysis</title>
-    <!-- Bootstrap CSS from Replit CDN -->
-    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/img/favicon.png') }}">
+
+    <title>AI-Driven Honeypot Log Analysis</title>
+
+    <!--     Fonts and icons     -->
+    <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,600,700,800" rel="stylesheet"/>
+    <link href="https://use.fontawesome.com/releases/v5.0.6/css/all.css" rel="stylesheet">
+    <!-- Nucleo Icons -->
+    <link href="{{ url_for('static', filename='assets/css/nucleo-icons.css') }}" rel="stylesheet"/>
+    <!-- CSS Files -->
+    <link href="{{ url_for('static', filename='assets/css/black-dashboard.css') }}?v=1.0.0" rel="stylesheet"/>
+    <link href="{{ url_for('static', filename='assets/css/theme-switcher.css') }}" rel="stylesheet"/>
+    <!-- CSS Just for demo purpose, don't include it in your project -->
+    <link href="{{ url_for('static', filename='assets/demo/demo.css') }}" rel="stylesheet"/>
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
-    <!-- Black Dashboard CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/black-dashboard.min.css') }}">
 </head>
-<body>
+<body class="">
     <div class="wrapper">
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="sidebar-wrapper">
                 <div class="logo">
                     <a href="{{ url_for('index') }}" class="simple-text logo-mini">
-                        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo" width="30" height="30">
+                        <i class="fas fa-bug"></i>
                     </a>
                     <a href="{{ url_for('index') }}" class="simple-text logo-normal">
-                        HoneySense
+                        Honeypot Analysis
                     </a>
                 </div>
                 <ul class="nav">
                     <li class="{% if request.path == url_for('index') %}active{% endif %}">
                         <a href="{{ url_for('index') }}">
-                            <i class="fas fa-tachometer-alt"></i>
+                            <i class="tim-icons icon-chart-pie-36"></i>
                             <p>Dashboard</p>
                         </a>
                     </li>
                     <li class="{% if '/analysis/' in request.path %}active{% endif %}">
-                        <a href="#" data-bs-toggle="collapse" data-bs-target="#uploadCollapse" aria-expanded="false">
-                            <i class="fas fa-upload"></i>
-                            <p>Upload Log <i class="fas fa-caret-down"></i></p>
+                        <a href="#" data-toggle="collapse" data-target="#uploadCollapse" aria-expanded="false">
+                            <i class="tim-icons icon-cloud-upload-94"></i>
+                            <p>Upload Log <i class="tim-icons icon-minimal-down"></i></p>
                         </a>
                         <div class="collapse {% if '/analysis/' in request.path %}show{% endif %}" id="uploadCollapse">
                             <ul class="nav">
@@ -57,14 +80,14 @@
                     </li>
                     <li class="{% if '/history' in request.path or '/search' in request.path %}active{% endif %}">
                         <a href="{{ url_for('history') }}">
-                            <i class="fas fa-history"></i>
+                            <i class="tim-icons icon-bullet-list-67"></i>
                             <p>Analysis History</p>
                         </a>
                     </li>
                     <li class="{% if '/admin' in request.path %}active{% endif %}">
-                        <a href="#" data-bs-toggle="collapse" data-bs-target="#adminCollapse" aria-expanded="false">
-                            <i class="fas fa-shield-alt"></i>
-                            <p>Admin <i class="fas fa-caret-down"></i></p>
+                        <a href="#" data-toggle="collapse" data-target="#adminCollapse" aria-expanded="false">
+                            <i class="tim-icons icon-settings"></i>
+                            <p>Admin <i class="tim-icons icon-minimal-down"></i></p>
                         </a>
                         <div class="collapse {% if '/admin' in request.path %}show{% endif %}" id="adminCollapse">
                             <ul class="nav">
@@ -89,10 +112,10 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
-                        <a href="https://github.com/yourusername/honeysense" target="_blank">
-                            <i class="fab fa-github"></i>
-                            <p>GitHub Repo</p>
+                    <li class="{% if '/search_logs' in request.path %}active{% endif %}">
+                        <a href="{{ url_for('search_logs') }}">
+                            <i class="tim-icons icon-zoom-split"></i>
+                            <p>Search Logs</p>
                         </a>
                     </li>
                 </ul>
@@ -102,7 +125,7 @@
                 
                 <div class="sidebar-footer">
                     <div class="stats text-muted">
-                        <i class="fas fa-clock"></i> {{ now().strftime('%Y-%m-%d %H:%M') }}
+                        <i class="tim-icons icon-time-alarm"></i> {{ now().strftime('%Y-%m-%d %H:%M') }}
                     </div>
                 </div>
             </div>
@@ -110,22 +133,17 @@
 
         <div class="main-panel">
             <!-- Navbar -->
-            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <nav class="navbar navbar-expand-lg navbar-absolute navbar-transparent">
                 <div class="container-fluid">
                     <div class="navbar-wrapper">
-                        <div class="navbar-minimize">
-                            <button class="btn btn-sm btn-icon" id="minimizeSidebar">
-                                <i class="fas fa-bars text-white"></i>
-                            </button>
-                        </div>
-                        <div class="navbar-toggle">
-                            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navigation">
+                        <div class="navbar-toggle d-inline">
+                            <button type="button" class="navbar-toggler" id="minimizeSidebar">
                                 <span class="navbar-toggler-bar bar1"></span>
                                 <span class="navbar-toggler-bar bar2"></span>
                                 <span class="navbar-toggler-bar bar3"></span>
                             </button>
                         </div>
-                        <a class="navbar-brand" href="{{ url_for('index') }}">
+                        <a class="navbar-brand" href="javascript:void(0)">
                             {% if request.path == url_for('index') %}
                                 Dashboard
                             {% elif '/analysis/' in request.path %}
@@ -141,27 +159,84 @@
                             {% endif %}
                         </a>
                     </div>
-                    
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navigation" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-bar navbar-kebab"></span>
+                        <span class="navbar-toggler-bar navbar-kebab"></span>
+                        <span class="navbar-toggler-bar navbar-kebab"></span>
+                    </button>
                     <div class="collapse navbar-collapse" id="navigation">
-                        <ul class="navbar-nav ms-auto">
-                            <li class="nav-item">
+                        <ul class="navbar-nav ml-auto">
+                            <li class="search-bar input-group">
                                 <form action="{{ url_for('search_logs') }}" method="GET" class="d-flex">
-                                    <input type="text" name="q" class="form-control bg-dark text-white" placeholder="Search logs...">
-                                    <button type="submit" class="btn btn-link">
-                                        <i class="fas fa-search"></i>
+                                    <button type="button" class="btn btn-link" data-toggle="modal" data-target="#searchModal">
+                                        <i class="tim-icons icon-zoom-split"></i>
+                                        <span class="d-lg-none d-md-block">Search</span>
                                     </button>
                                 </form>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
-                                    <i class="fas fa-cog"></i>
-                                    <p class="d-lg-none">Settings</p>
+                            <li class="dropdown nav-item">
+                                <a href="javascript:void(0)" class="dropdown-toggle nav-link" data-toggle="dropdown">
+                                    <div class="notification d-none d-lg-block d-xl-block"></div>
+                                    <i class="tim-icons icon-bell-55"></i>
+                                    <p class="d-lg-none">
+                                        Notifications
+                                    </p>
                                 </a>
+                                <ul class="dropdown-menu dropdown-menu-right dropdown-navbar">
+                                    <li class="nav-link">
+                                        <a href="{{ url_for('admin_dashboard') }}" class="nav-item dropdown-item">Admin Dashboard</a>
+                                    </li>
+                                    <li class="nav-link">
+                                        <a href="{{ url_for('admin_nodes') }}" class="nav-item dropdown-item">Manage Nodes</a>
+                                    </li>
+                                    <li class="nav-link">
+                                        <a href="#" onclick="document.getElementById('processLogsForm').submit()" class="nav-item dropdown-item">Process Logs</a>
+                                    </li>
+                                </ul>
                             </li>
+                            <li class="dropdown nav-item">
+                                <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+                                    <div class="photo">
+                                        <img src="{{ url_for('static', filename='assets/img/anime3.png') }}" alt="Profile Photo">
+                                    </div>
+                                    <b class="caret d-none d-lg-block d-xl-block"></b>
+                                </a>
+                                <ul class="dropdown-menu dropdown-navbar">
+                                    <li class="nav-link">
+                                        <a href="{{ url_for('admin_dashboard') }}" class="nav-item dropdown-item">Admin Settings</a>
+                                    </li>
+                                    <li class="dropdown-divider"></li>
+                                    <li class="nav-link">
+                                        <a href="{{ url_for('index') }}" class="nav-item dropdown-item">Dashboard</a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li class="separator d-lg-none"></li>
                         </ul>
                     </div>
                 </div>
             </nav>
+            
+            <!-- Search Modal -->
+            <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog" aria-labelledby="searchModal" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <form action="{{ url_for('search_logs') }}" method="GET" class="w-100">
+                                <div class="input-group">
+                                    <input type="text" name="q" class="form-control" id="searchInput" placeholder="SEARCH..." autofocus>
+                                    <button type="submit" class="btn btn-link">
+                                        <i class="tim-icons icon-zoom-split"></i>
+                                    </button>
+                                </div>
+                            </form>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <i class="tim-icons icon-simple-remove"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             
             <!-- Main Content -->
             <div class="content">
@@ -172,7 +247,9 @@
                             {% for category, message in messages %}
                                 <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                                     {{ message }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
                                 </div>
                             {% endfor %}
                         {% endif %}
@@ -187,35 +264,72 @@
             <footer class="footer">
                 <div class="container-fluid">
                     <div class="copyright">
-                        © {{ now().year }} HoneySense Distributed Analysis
-                        <i class="fas fa-network-wired ms-2"></i>
-                        <i class="fas fa-database ms-1"></i>
-                        <i class="fas fa-link ms-1"></i>
+                        © {{ now().year }} AI-Driven Distributed Honeypot Log Analysis
+                        <i class="tim-icons icon-world"></i>
+                        <i class="tim-icons icon-link-72"></i>
+                        <i class="tim-icons icon-molecule-40"></i>
                     </div>
                 </div>
             </footer>
         </div>
     </div>
 
-    <!-- Bootstrap JS and dependencies -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Black Dashboard JS -->
-    <script src="{{ url_for('static', filename='js/black-dashboard.min.js') }}"></script>
+    <!-- Core JS Files -->
+    <script src="{{ url_for('static', filename='assets/js/core/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/core/popper.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/core/bootstrap.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/plugins/perfect-scrollbar.jquery.min.js') }}"></script>
+    
+    <!-- Chart JS -->
+    <script src="{{ url_for('static', filename='assets/js/plugins/chartjs.min.js') }}"></script>
+    
+    <!--  Notifications Plugin    -->
+    <script src="{{ url_for('static', filename='assets/js/plugins/bootstrap-notify.js') }}"></script>
+    
+    <!-- Control Center for Black Dashboard: parallax effects, scripts for the example pages etc -->
+    <script src="{{ url_for('static', filename='assets/js/black-dashboard.min.js') }}?v=1.0.0"></script>
+    
     <!-- Custom JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
     <!-- Additional JS -->
     {% block extra_js %}{% endblock %}
 
     <script>
-        // Sidebar toggler
-        document.getElementById('minimizeSidebar').addEventListener('click', function() {
-            document.body.classList.toggle('sidebar-mini');
+        $(document).ready(function() {
+            $().ready(function() {
+                $sidebar = $('.sidebar');
+                $navbar = $('.navbar');
+                $main_panel = $('.main-panel');
+
+                $full_page = $('.full-page');
+
+                $sidebar_responsive = $('body > .navbar-collapse');
+                sidebar_mini_active = true;
+
+                if ($('#minimizeSidebar').length != 0) {
+                    $('#minimizeSidebar').click(function() {
+                        if (sidebar_mini_active == true) {
+                            $('body').removeClass('sidebar-mini');
+                            sidebar_mini_active = false;
+                        } else {
+                            $('body').addClass('sidebar-mini');
+                            sidebar_mini_active = true;
+                        }
+
+                        // We simulate the window Resize so the charts will get updated in realtime.
+                        var simulateWindowResize = setInterval(function() {
+                            window.dispatchEvent(new Event('resize'));
+                        }, 180);
+
+                        // We stop the simulation of Window Resize after the animations are completed
+                        setTimeout(function() {
+                            clearInterval(simulateWindowResize);
+                        }, 1000);
+                    });
+                }
+            });
         });
-        
-        // Helper function for current time
-        function now() {
-            return new Date();
-        }
     </script>
 </body>
 </html>
