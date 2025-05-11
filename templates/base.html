@@ -277,7 +277,7 @@
     <!-- Core JS Files -->
     <script src="{{ url_for('static', filename='assets/js/core/jquery.min.js') }}"></script>
     <script src="{{ url_for('static', filename='assets/js/core/popper.min.js') }}"></script>
-    <script src="{{ url_for('static', filename='assets/js/core/bootstrap.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='assets/js/plugins/perfect-scrollbar.jquery.min.js') }}"></script>
     
     <!-- Chart JS -->
@@ -304,50 +304,69 @@ function showUploadSection() {
         return;
     }
     
-    // If already on the index page, show the upload section
-    var uploadSection = document.getElementById('uploadSection');
-    if (uploadSection) {
-        var bsCollapse = new bootstrap.Collapse(uploadSection, {
-            toggle: true
-        });
+    // If already on the index page, use the toggleUploadSection function
+    if (typeof toggleUploadSection === 'function') {
+        toggleUploadSection();
+    } else {
+        // Fallback if toggleUploadSection is not defined
+        var uploadSection = document.getElementById('uploadSection');
+        if (uploadSection) {
+            var bsCollapse = bootstrap.Collapse.getInstance(uploadSection) || 
+                           new bootstrap.Collapse(uploadSection, { toggle: false });
+            bsCollapse.toggle();
+        }
     }
 }
 </script>
 
     <script>
-        $(document).ready(function() {
-            $().ready(function() {
-                $sidebar = $('.sidebar');
-                $navbar = $('.navbar');
-                $main_panel = $('.main-panel');
-
-                $full_page = $('.full-page');
-
-                $sidebar_responsive = $('body > .navbar-collapse');
-                sidebar_mini_active = true;
-
-                if ($('#minimizeSidebar').length != 0) {
-                    $('#minimizeSidebar').click(function() {
-                        if (sidebar_mini_active == true) {
-                            $('body').removeClass('sidebar-mini');
-                            sidebar_mini_active = false;
-                        } else {
-                            $('body').addClass('sidebar-mini');
-                            sidebar_mini_active = true;
-                        }
-
-                        // We simulate the window Resize so the charts will get updated in realtime.
-                        var simulateWindowResize = setInterval(function() {
-                            window.dispatchEvent(new Event('resize'));
-                        }, 180);
-
-                        // We stop the simulation of Window Resize after the animations are completed
-                        setTimeout(function() {
-                            clearInterval(simulateWindowResize);
-                        }, 1000);
-                    });
-                }
+        // Initialize bootstrap components after page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all dropdown toggles with new Bootstrap 5 syntax
+            document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function(element) {
+                new bootstrap.Collapse(document.querySelector(element.getAttribute('data-bs-target')), {
+                    toggle: false
+                });
             });
+            
+            // Initialize modal buttons
+            document.querySelectorAll('[data-bs-toggle="modal"]').forEach(function(element) {
+                new bootstrap.Modal(document.querySelector(element.getAttribute('data-bs-target')), {});
+            });
+            
+            // Initialize the upload section if it exists
+            var uploadSection = document.getElementById('uploadSection');
+            if (uploadSection) {
+                new bootstrap.Collapse(uploadSection, { toggle: false });
+                
+                // Check if we need to show it on page load (from URL hash)
+                if (window.location.hash === '#uploadSection') {
+                    new bootstrap.Collapse(uploadSection, { toggle: true });
+                }
+            }
+            
+            // Fix for sidebar toggle
+            var sidebar_mini_active = true;
+            if ($('#minimizeSidebar').length != 0) {
+                $('#minimizeSidebar').click(function() {
+                    if (sidebar_mini_active == true) {
+                        $('body').removeClass('sidebar-mini');
+                        sidebar_mini_active = false;
+                    } else {
+                        $('body').addClass('sidebar-mini');
+                        sidebar_mini_active = true;
+                    }
+
+                    // Resize window to update charts
+                    var simulateWindowResize = setInterval(function() {
+                        window.dispatchEvent(new Event('resize'));
+                    }, 180);
+
+                    setTimeout(function() {
+                        clearInterval(simulateWindowResize);
+                    }, 1000);
+                });
+            }
         });
     </script>
 </body>

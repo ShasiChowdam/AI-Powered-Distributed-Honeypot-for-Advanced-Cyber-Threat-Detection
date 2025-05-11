@@ -246,7 +246,7 @@
                             and blockchain-based tamper-proof verification.
                         </p>
                         <div class="d-grid gap-2 d-md-flex mt-4">
-                            <button class="btn btn-primary me-md-2" type="button" data-bs-toggle="collapse" data-bs-target="#uploadSection" id="uploadSectionBtn">
+                            <button class="btn btn-primary me-md-2" type="button" onclick="toggleUploadSection()" id="uploadSectionBtn">
                                 <i class="fas fa-upload"></i> Upload Log
                             </button>
                             <a href="{{ url_for('history') }}" class="btn btn-info">
@@ -551,13 +551,25 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    // Function to toggle the upload section
+    function toggleUploadSection() {
+        const uploadSection = document.getElementById('uploadSection');
+        if (uploadSection) {
+            const bsCollapse = bootstrap.Collapse.getInstance(uploadSection) || 
+                              new bootstrap.Collapse(uploadSection, { toggle: false });
+            bsCollapse.toggle();
+        }
+    }
+    
     // Auto-expand upload section if hash exists in URL
     document.addEventListener('DOMContentLoaded', function() {
         if (window.location.hash === '#uploadSection') {
             const uploadSection = document.getElementById('uploadSection');
-            const bsCollapse = new bootstrap.Collapse(uploadSection, {
-                toggle: true
-            });
+            if (uploadSection) {
+                const bsCollapse = new bootstrap.Collapse(uploadSection, {
+                    toggle: true
+                });
+            }
         }
     });
 </script>
