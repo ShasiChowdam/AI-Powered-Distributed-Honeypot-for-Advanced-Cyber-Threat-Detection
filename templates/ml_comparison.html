@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> AI Classifier Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    This page compares the performance of our rule-based classifier with a machine learning baseline model.
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <form action="{{ url_for('run_ml_comparison') }}" method="POST" class="row g-3">
+                            <div class="col-md-4">
+                                <label for="samples" class="form-label">Number of Samples</label>
+                                <input type="number" class="form-control" id="samples" name="samples" value="100" min="50" max="500">
+                                <div class="form-text">Number of log samples to generate for testing</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="test_size" class="form-label">Test Size Ratio</label>
+                                <input type="number" class="form-control" id="test_size" name="test_size" value="0.3" min="0.1" max="0.5" step="0.1">
+                                <div class="form-text">Proportion of samples to use for testing</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="seed" class="form-label">Random Seed</label>
+                                <input type="number" class="form-control" id="seed" name="seed" value="42" min="1" max="1000">
+                                <div class="form-text">Random seed for reproducibility</div>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Run Comparison
+                                </button>
+                                {% if report_path %}
+                                <a href="{{ url_for('static', filename='comparison_results/' + report_filename) }}" class="btn btn-info">
+                                    <i class="fas fa-file-alt"></i> View Last Report
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                {% if report_path %}
+                <div class="row mt-5">
+                    <div class="col-md-12">
+                        <h4>Latest Comparison Results</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-center mb-4">
+                                    <img src="{{ url_for('static', filename='comparison_results/' + chart_filename) }}" class="img-fluid" alt="Comparison Chart">
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card bg-light">
+                                            <div class="card-header bg-primary text-white">
+                                                <h5 class="mb-0">Rule-Based Classifier</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <p><strong>Accuracy:</strong> {{ "%.2f"|format(results.rule_based.accuracy * 100) }}%</p>
+                                                <p><strong>Time per Log:</strong> {{ "%.2f"|format(results.rule_based.time_per_log_ms) }} ms</p>
+                                                <p><strong>False Positives:</strong> {{ results.rule_based.false_positives }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card bg-light">
+                                            <div class="card-header bg-success text-white">
+                                                <h5 class="mb-0">ML Baseline Classifier</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <p><strong>Accuracy:</strong> {{ "%.2f"|format(results.ml_baseline.accuracy * 100) }}%</p>
+                                                <p><strong>Time per Log:</strong> {{ "%.2f"|format(results.ml_baseline.time_per_log_ms) }} ms</p>
+                                                <p><strong>False Positives:</strong> {{ results.ml_baseline.false_positives }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <h5>Per-Attack Type Accuracy</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Attack Type</th>
+                                                    <th>Rule-Based Accuracy</th>
+                                                    <th>ML Baseline Accuracy</th>
+                                                    <th>Difference</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for attack_type in attack_types %}
+                                                {% set rb_cm = results.rule_based.confusion_matrix[attack_type] %}
+                                                {% set ml_cm = results.ml_baseline.confusion_matrix[attack_type] %}
+                                                
+                                                {% set rb_tp = rb_cm.true_positive %}
+                                                {% set rb_fn = rb_cm.false_negative %}
+                                                {% set rb_total = rb_tp + rb_fn %}
+                                                {% set rb_accuracy = rb_tp / rb_total if rb_total > 0 else 0 %}
+                                                
+                                                {% set ml_tp = ml_cm.true_positive %}
+                                                {% set ml_fn = ml_cm.false_negative %}
+                                                {% set ml_total = ml_tp + ml_fn %}
+                                                {% set ml_accuracy = ml_tp / ml_total if ml_total > 0 else 0 %}
+                                                
+                                                {% set diff = ml_accuracy - rb_accuracy %}
+                                                
+                                                <tr>
+                                                    <td>{{ attack_type }}</td>
+                                                    <td>{{ "%.2f"|format(rb_accuracy * 100) }}%</td>
+                                                    <td>{{ "%.2f"|format(ml_accuracy * 100) }}%</td>
+                                                    <td class="{% if diff > 0 %}text-success{% elif diff < 0 %}text-danger{% endif %}">
+                                                        {% if diff > 0 %}
+                                                            +{{ "%.2f"|format(diff * 100) }}%
+                                                        {% elif diff < 0 %}
+                                                            {{ "%.2f"|format(diff * 100) }}%
+                                                        {% else %}
+                                                            0%
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not report_path %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-question-circle"></i> About ML Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Rule-Based Classifier</h5>
+                        <p>Our current system uses pattern matching with regular expressions to classify attack types in honeypot logs.</p>
+                        <ul>
+                            <li><strong>Advantages:</strong> Fast, explainable, deterministic results</li>
+                            <li><strong>Limitations:</strong> Requires manual pattern creation, may miss novel attacks</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>ML Baseline Classifier</h5>
+                        <p>We've implemented a Decision Tree classifier as a baseline machine learning approach.</p>
+                        <ul>
+                            <li><strong>Advantages:</strong> Can discover patterns automatically, potentially higher accuracy</li>
+                            <li><strong>Limitations:</strong> Requires training data, results may vary, black-box decisions</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-primary mt-3">
+                    <i class="fas fa-info-circle"></i> 
+                    Click "Run Comparison" to generate a detailed performance comparison between these approaches.
+                    The comparison will generate synthetic log data based on real attack patterns for evaluation purposes.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
