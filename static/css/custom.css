@@ -1,373 +1,259 @@
-/* Custom CSS for Honeypot Log Analysis System - integrated with Black Dashboard */
+/* Custom CSS to enhance the Black Dashboard theme */
 
-/* General theme adjustments */
+:root {
+    --primary-color: #1e88e5;       /* Blue shade */
+    --secondary-color: #00bcd4;     /* Cyan */
+    --accent-color: #4caf50;        /* Green */
+    --warning-color: #ff9800;       /* Orange */
+    --danger-color: #f44336;        /* Red */
+    --dark-bg: #1a1a2e;             /* Dark blue-black */
+    --card-bg: #16213e;             /* Dark blue for cards */
+    --sidebar-bg: #0f172a;          /* Darker blue for sidebar */
+    --text-color: #e0e0e0;          /* Light gray for text */
+    --muted-text: #9e9e9e;          /* Medium gray for muted text */
+}
+
+/* Apply a more modern, less dull background color scheme */
 body {
-    background-color: #1a1a2e;
-    color: #e0e0e0;
-    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--dark-bg) !important;
+    color: var(--text-color) !important;
 }
 
-/* Log preview styling */
-.log-preview, .log-content {
-    background-color: #1a1a1a !important;
-    border-radius: 4px;
-    color: #e0e0e0;
-    font-family: 'Courier New', monospace;
-    font-size: 0.9rem;
-    white-space: pre-wrap;
-    word-break: break-all;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+/* Make sidebar more sleek */
+.sidebar {
+    background: var(--sidebar-bg) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3) !important;
 }
 
-.log-preview {
-    max-height: 200px;
-    overflow-y: auto;
+/* Improve sidebar active state */
+.sidebar .nav li.active > a {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)) !important;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.14), 0 7px 10px -5px rgba(0, 140, 255, 0.4) !important;
 }
 
-.log-content {
-    max-height: 400px;
-    overflow-y: auto;
-}
-
-/* Enhanced card styling */
+/* Make cards pop more with subtle gradients */
 .card {
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-    background-color: #27293d;
-    border: none;
-    border-radius: 0.5rem;
-    margin-bottom: 1.5rem;
+    background: var(--card-bg) !important;
+    border: none !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+    border-radius: 12px !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px 0 rgba(0, 0, 0, 0.3);
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.25) !important;
 }
 
+/* More vibrant card headers */
 .card .card-header {
-    background-color: rgba(0, 0, 0, 0.2);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 0.5rem 0.5rem 0 0;
+    background: linear-gradient(90deg, rgba(30, 136, 229, 0.8), rgba(0, 188, 212, 0.8)) !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 15px !important;
 }
 
-.card .card-body {
-    padding: 20px;
-}
-
-.card .card-footer {
-    background-color: rgba(0, 0, 0, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 0 0 0.5rem 0.5rem;
-}
-
-/* Badge styling */
-.badge {
-    padding: 0.55em 0.9em;
-    font-weight: 500;
-    border-radius: 0.35rem;
-}
-
-.badge-ssh, .badge-danger {
-    background-color: #fd5d93 !important;
-}
-
-.badge-sql, .badge-warning {
-    background-color: #ff8d72 !important;
-}
-
-.badge-xss, .badge-info {
-    background-color: #1d8cf8 !important;
-}
-
-.badge-malware, .badge-primary {
-    background-color: #e14eca !important;
-}
-
-.badge-success {
-    background-color: #00f2c3 !important;
-}
-
-/* IPFS and Blockchain section styling */
-.ipfs-hash, .tx-hash {
-    word-break: break-all;
-    font-family: 'Courier New', monospace;
-    font-size: 0.85rem;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 0.5rem;
-    border-radius: 0.25rem;
-}
-
-/* Buttons styling */
-.btn {
-    border-radius: 0.35rem;
-    font-weight: 500;
-    padding: 0.55rem 1.25rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-}
-
+/* Improved buttons */
 .btn-primary {
-    background-color: #1d8cf8;
-    border-color: #1d8cf8;
-}
-
-.btn-primary:hover {
-    background-color: #135bb2;
-    border-color: #135bb2;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    border-color: #6c757d;
-}
-
-.btn-secondary:hover {
-    background-color: #5a6268;
-    border-color: #5a6268;
-}
-
-.btn-info {
-    background-color: #11cdef;
-    border-color: #11cdef;
-}
-
-.btn-info:hover {
-    background-color: #0da5c0;
-    border-color: #0da5c0;
-}
-
-.btn-danger {
-    background-color: #fd5d93;
-    border-color: #fd5d93;
-}
-
-.btn-danger:hover {
-    background-color: #ec1766;
-    border-color: #ec1766;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)) !important;
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
 .btn-success {
-    background-color: #00f2c3;
-    border-color: #00f2c3;
-}
-
-.btn-success:hover {
-    background-color: #01bf9a;
-    border-color: #01bf9a;
+    background: linear-gradient(90deg, var(--accent-color), #8bc34a) !important;
+    border: none !important;
 }
 
 .btn-warning {
-    background-color: #ff8d72;
-    border-color: #ff8d72;
+    background: linear-gradient(90deg, var(--warning-color), #ffc107) !important;
+    border: none !important;
 }
 
-.btn-warning:hover {
-    background-color: #ff6341;
-    border-color: #ff6341;
+.btn-danger {
+    background: linear-gradient(90deg, var(--danger-color), #e91e63) !important;
+    border: none !important;
 }
 
-/* Form controls */
-.form-control {
-    background-color: #2b2e4c;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #e0e0e0;
-    border-radius: 0.35rem;
-    padding: 0.6rem 1rem;
-}
-
-.form-control:focus {
-    background-color: #34384f;
-    border-color: #1d8cf8;
-    color: #ffffff;
-    box-shadow: 0 0 0 0.2rem rgba(29, 140, 248, 0.25);
-}
-
-.form-control::placeholder {
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.form-label {
-    color: rgba(255, 255, 255, 0.8);
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-
-.form-text {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.75rem;
-}
-
-/* Custom Alert Styling */
-.alert {
-    border-left: 4px solid;
-    background-color: #27293d;
-    padding: 15px 20px;
-    border-radius: 0.35rem;
-    margin-bottom: 1.5rem;
-}
-
-.alert-success {
-    border-left-color: #00f2c3;
-}
-
-.alert-danger {
-    border-left-color: #fd5d93;
-}
-
-.alert-info {
-    border-left-color: #1d8cf8;
-}
-
-.alert-warning {
-    border-left-color: #ff8d72;
-}
-
-/* Table styling */
+/* Better tables */
 .table {
-    color: #e0e0e0;
-    margin-bottom: 0;
+    border-radius: 8px !important;
+    overflow: hidden !important;
 }
 
-.table th {
-    border-top: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    padding: 12px 15px;
-    vertical-align: middle;
-}
-
-.table td {
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 12px 15px;
-    vertical-align: middle;
+.table thead th {
+    background-color: rgba(30, 136, 229, 0.2) !important;
+    color: var(--text-color) !important;
+    border-bottom: none !important;
 }
 
 .table-hover tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(30, 136, 229, 0.1) !important;
+    transform: scale(1.01) !important;
+    transition: transform 0.2s !important;
 }
 
-/* Custom scrollbar for log preview/content */
-.log-preview::-webkit-scrollbar,
-.log-content::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-.log-preview::-webkit-scrollbar-track,
-.log-content::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 3px;
-}
-
-.log-preview::-webkit-scrollbar-thumb,
-.log-content::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
-}
-
-.log-preview::-webkit-scrollbar-thumb:hover,
-.log-content::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.5);
-}
-
-/* Dashboard stats cards */
+/* Stats cards with gradients */
 .stats-card {
-    background-color: #27293d;
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stats-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px 0 rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, var(--card-bg), rgba(30, 136, 229, 0.1)) !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    text-align: center !important;
+    height: 100% !important;
 }
 
 .stats-card .icon {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
+    font-size: 48px !important;
+    margin-bottom: 10px !important;
 }
 
 .stats-card .stats-value {
-    font-size: 2rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: #ffffff;
+    font-size: 36px !important;
+    font-weight: 700 !important;
+    margin-bottom: 10px !important;
 }
 
 .stats-card .stats-title {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 16px !important;
+    color: var(--muted-text) !important;
 }
 
-/* Navbar adjustments */
-.navbar-brand {
-    color: #ffffff;
-    font-weight: 600;
-    letter-spacing: 0.025em;
+/* Animated badges */
+.badge {
+    padding: 8px 12px !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.5px !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+    animation: badge-pulse 2s infinite !important;
 }
 
-/* Chart container */
+@keyframes badge-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+}
+
+/* Improved navbar */
+.navbar.navbar-transparent {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    background-color: rgba(26, 26, 46, 0.8) !important;
+}
+
+/* Better scrollbar */
+::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dark-bg) !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color) !important;
+    border-radius: 4px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color) !important;
+}
+
+/* Animated chart containers */
 .chart-container {
-    position: relative;
-    margin: auto;
-    height: 300px;
-    width: 100%;
-    padding: 0;
+    position: relative !important;
+    margin: auto !important;
+    height: 250px !important;
+    transition: all 0.3s ease !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+.chart-container:hover {
+    transform: scale(1.02) !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Improved alerts */
+.alert {
+    border-radius: 8px !important;
+    border: none !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.alert-info {
+    background: linear-gradient(90deg, #2196f3, #03a9f4) !important;
+    color: white !important;
+}
+
+.alert-success {
+    background: linear-gradient(90deg, #4caf50, #8bc34a) !important;
+    color: white !important;
+}
+
+.alert-warning {
+    background: linear-gradient(90deg, #ff9800, #ffc107) !important;
+    color: white !important;
+}
+
+.alert-danger {
+    background: linear-gradient(90deg, #f44336, #e91e63) !important;
+    color: white !important;
+}
+
+/* Progress bars with gradients */
+.progress {
+    height: 8px !important;
+    border-radius: 4px !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)) !important;
+}
+
+/* Form inputs with better styling */
+.form-control {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    color: var(--text-color) !important;
+    padding: 10px 15px !important;
+    transition: all 0.3s !important;
+}
+
+.form-control:focus {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.3) !important;
 }
 
 /* Modal styling */
 .modal-content {
-    background-color: #27293d;
-    color: #e0e0e0;
-    border: none;
-    border-radius: 0.5rem;
+    background-color: var(--card-bg) !important;
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
 }
 
 .modal-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
 .modal-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.25rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .card-body {
-        padding: 1rem;
-    }
-    
-    .display-4 {
-        font-size: 2.25rem;
-    }
-    
-    .sidebar {
-        transform: translateX(-260px);
-    }
-    
-    .main-panel {
-        width: 100%;
-    }
-    
-    .sidebar-mini .sidebar {
-        transform: translateX(0);
-    }
-    
-    .sidebar-mini .main-panel {
-        width: 100%;
-        margin-left: 0;
-    }
+/* Custom footer */
+.footer {
+    background-color: var(--dark-bg) !important;
 }
