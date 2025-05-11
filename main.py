@@ -1,4 +1,9 @@
-from app import app  # noqa: F401
-
 # This file is the entry point for the application
-# The actual application is defined in app.py
+# Import app after extension initialization
+from app import app as application
+
+# For gunicorn compatibility
+app = application
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)

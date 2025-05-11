@@ -4,12 +4,13 @@ import threading
 import json
 from datetime import datetime, timedelta
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, send_from_directory, abort
-from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 from sqlalchemy import func, desc, or_
 import jinja2
+
+# Import db from extensions
+from extensions import db
 
 # Import for ML comparison
 import ml_compare
@@ -17,13 +18,6 @@ import ml_compare
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
-
-# Base class for SQLAlchemy models
-class Base(DeclarativeBase):
-    pass
-
-# Initialize SQLAlchemy with the Base class
-db = SQLAlchemy(model_class=Base)
 
 # Create Flask application
 app = Flask(__name__)
