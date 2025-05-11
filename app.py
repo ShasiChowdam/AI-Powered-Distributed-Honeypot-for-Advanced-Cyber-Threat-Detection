@@ -183,7 +183,10 @@ def index():
             'recent_logs': []
         }
     
-    return render_template("index.html", stats=stats)
+    # Get recent logs for display
+    recent_logs = LogAnalysis.query.order_by(LogAnalysis.timestamp.desc()).limit(10).all()
+    
+    return render_template("index.html", stats=stats, recent_logs=recent_logs)
 
 @app.route("/upload", methods=["POST"])
 def upload_file():
@@ -476,9 +479,44 @@ def process_logs_route():
     
     return redirect(url_for("admin_dashboard"))
 
-@app.route("/sample_log")
+@app.route("/sample_logs")
 def sample_log():
-    return send_from_directory(".", "honeypot_logs.txt")
+    """Show available sample logs for download."""
+    # Get a list of all sample log files
+    sample_log_files = []
+    
+    # Main sample log
+    sample_log_files.append({
+        "filename": "honeypot_logs.txt",
+        "node": "demo-node",
+        "description": "General honeypot logs with various attack patterns",
+        "size": "4.2 KB"
+    })
+    
+    # Node-specific sample logs if they exist
+    for i in range(1, 4):
+        filename = f"honeypot_logs_node{i}.txt"
+        if os.path.exists(filename):
+            sample_log_files.append({
+                "filename": filename,
+                "node": f"node{i}",
+                "description": f"Logs from honeypot node {i}",
+                "size": f"{os.path.getsize(filename) / 1024:.1f} KB"
+            })
+    
+    return render_template("sample_logs.html", sample_logs=sample_log_files)
+
+@app.route("/download_sample_log/<filename>")
+def download_sample_log(filename):
+    """Download a specific sample log file."""
+    # Only allow downloading files with honeypot_logs in the name for security
+    if "honeypot_logs" not in filename:
+        abort(404)
+    
+    # Set the download headers for .txt files
+    return send_from_directory(".", filename, 
+                              as_attachment=True,
+                              mimetype="text/plain")
 
 @app.route("/node_logs/<node_name>")
 def node_logs(node_name):

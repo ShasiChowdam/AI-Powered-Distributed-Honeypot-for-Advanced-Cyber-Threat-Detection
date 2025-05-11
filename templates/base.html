@@ -57,14 +57,14 @@
                         </a>
                     </li>
                     <li class="{% if '/analysis/' in request.path %}active{% endif %}">
-                        <a href="#" data-toggle="collapse" data-target="#uploadCollapse" aria-expanded="false">
+                        <a href="#" data-bs-toggle="collapse" data-bs-target="#uploadCollapse" aria-expanded="false">
                             <i class="tim-icons icon-cloud-upload-94"></i>
                             <p>Upload Log <i class="tim-icons icon-minimal-down"></i></p>
                         </a>
                         <div class="collapse {% if '/analysis/' in request.path %}show{% endif %}" id="uploadCollapse">
                             <ul class="nav">
                                 <li>
-                                    <a href="{{ url_for('index') }}#uploadSection">
+                                    <a href="javascript:void(0)" onclick="showUploadSection()">
                                         <span class="sidebar-mini-icon">U</span>
                                         <span class="sidebar-normal">Upload New Log</span>
                                     </a>
@@ -72,7 +72,7 @@
                                 <li>
                                     <a href="{{ url_for('sample_log') }}">
                                         <span class="sidebar-mini-icon">S</span>
-                                        <span class="sidebar-normal">Sample Log</span>
+                                        <span class="sidebar-normal">Sample Logs</span>
                                     </a>
                                 </li>
                             </ul>
@@ -85,7 +85,7 @@
                         </a>
                     </li>
                     <li class="{% if '/admin' in request.path %}active{% endif %}">
-                        <a href="#" data-toggle="collapse" data-target="#adminCollapse" aria-expanded="false">
+                        <a href="#" data-bs-toggle="collapse" data-bs-target="#adminCollapse" aria-expanded="false">
                             <i class="tim-icons icon-settings"></i>
                             <p>Admin <i class="tim-icons icon-minimal-down"></i></p>
                         </a>
@@ -104,7 +104,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="#" onclick="document.getElementById('processLogsForm').submit()">
+                                    <a href="javascript:void(0)" onclick="document.getElementById('processLogsForm').submit()">
                                         <span class="sidebar-mini-icon">P</span>
                                         <span class="sidebar-normal">Process Logs</span>
                                     </a>
@@ -294,6 +294,25 @@
     
     <!-- Additional JS -->
     {% block extra_js %}{% endblock %}
+
+<script>
+// Function to show the upload section when clicked from the sidebar
+function showUploadSection() {
+    // Navigate to index page if not already there
+    if (window.location.pathname !== "/") {
+        window.location.href = "{{ url_for('index') }}#uploadSection";
+        return;
+    }
+    
+    // If already on the index page, show the upload section
+    var uploadSection = document.getElementById('uploadSection');
+    if (uploadSection) {
+        var bsCollapse = new bootstrap.Collapse(uploadSection, {
+            toggle: true
+        });
+    }
+}
+</script>
 
     <script>
         $(document).ready(function() {

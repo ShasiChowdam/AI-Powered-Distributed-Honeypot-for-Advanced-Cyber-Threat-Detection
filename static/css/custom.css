@@ -102,6 +102,13 @@ body {
     overflow: hidden !important;
     text-align: center !important;
     height: 100% !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px) !important;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2) !important;
 }
 
 .stats-card .icon {
@@ -118,6 +125,61 @@ body {
 .stats-card .stats-title {
     font-size: 16px !important;
     color: var(--muted-text) !important;
+    margin-bottom: 8px !important;
+}
+
+.stats-card .stats-hover-hint {
+    opacity: 0 !important;
+    font-size: 12px !important;
+    color: var(--primary-color) !important;
+    transition: opacity 0.3s ease !important;
+    position: absolute !important;
+    bottom: 10px !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: auto !important;
+}
+
+.stats-card:hover .stats-hover-hint {
+    opacity: 1 !important;
+}
+
+/* Stats modals */
+.stats-large-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 90px !important;
+    height: 90px !important;
+    border-radius: 50% !important;
+    background-color: rgba(30, 136, 229, 0.1) !important;
+}
+
+.modal-content {
+    border: none !important;
+    border-radius: 15px !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    padding: 20px !important;
+}
+
+.modal-body {
+    padding: 25px !important;
+}
+
+.list-group-item {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    margin-bottom: 5px !important;
+    border-radius: 8px !important;
+    transition: all 0.2s !important;
+}
+
+.list-group-item:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    transform: translateX(5px) !important;
 }
 
 /* Animated badges */

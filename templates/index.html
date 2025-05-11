@@ -4,37 +4,40 @@
 <!-- Dashboard Stats -->
 <div class="row mb-4">
     <div class="col-md-3 mb-3">
-        <div class="stats-card">
+        <div class="stats-card" data-bs-toggle="modal" data-bs-target="#logsStatsModal" role="button">
             <div class="icon text-info">
                 <i class="fas fa-file-alt"></i>
             </div>
             <div class="stats-value text-info">{{ stats.total_logs }}</div>
             <div class="stats-title">Total Log Files</div>
+            <div class="stats-hover-hint">Click for details</div>
         </div>
     </div>
     
     <div class="col-md-3 mb-3">
-        <div class="stats-card">
+        <div class="stats-card" data-bs-toggle="modal" data-bs-target="#nodesStatsModal" role="button">
             <div class="icon text-primary">
                 <i class="fas fa-server"></i>
             </div>
             <div class="stats-value text-primary">{{ stats.total_nodes }}</div>
             <div class="stats-title">Honeypot Nodes</div>
+            <div class="stats-hover-hint">Click for details</div>
         </div>
     </div>
     
     <div class="col-md-3 mb-3">
-        <div class="stats-card">
+        <div class="stats-card" data-bs-toggle="modal" data-bs-target="#attackTypesModal" role="button">
             <div class="icon text-danger">
                 <i class="fas fa-bug"></i>
             </div>
             <div class="stats-value text-danger">{{ stats.attack_types|length }}</div>
             <div class="stats-title">Attack Types</div>
+            <div class="stats-hover-hint">Click for details</div>
         </div>
     </div>
     
     <div class="col-md-3 mb-3">
-        <div class="stats-card">
+        <div class="stats-card" data-bs-toggle="modal" data-bs-target="#severityStatsModal" role="button">
             <div class="icon text-success">
                 <i class="fas fa-shield-alt"></i>
             </div>
@@ -48,8 +51,186 @@
                 {{ high_count }}
             </div>
             <div class="stats-title">High Severity Threats</div>
+            <div class="stats-hover-hint">Click for details</div>
         </div>
     </div>
+</div>
+
+<!-- Stats Modals -->
+<!-- Logs Stats Modal -->
+<div class="modal fade" id="logsStatsModal" tabindex="-1" aria-labelledby="logsStatsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="logsStatsModalLabel">Log Files Statistics</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center align-items-center mb-4">
+          <div class="stats-large-icon text-info">
+            <i class="fas fa-file-alt fa-4x"></i>
+          </div>
+          <div class="stats-large-value ms-4">
+            <h1 class="display-4">{{ stats.total_logs }}</h1>
+            <p class="lead">Total Log Files Analyzed</p>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-info text-white">
+            <h6 class="mb-0">Most Recent Log Activities</h6>
+          </div>
+          <div class="card-body">
+            <ul class="list-group">
+              {% for log in recent_logs[:5] %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ log.filename }}
+                <span class="badge rounded-pill bg-info">{{ log.timestamp.strftime('%Y-%m-%d') }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        
+        <p class="text-center">
+          <a href="{{ url_for('history') }}" class="btn btn-info">
+            <i class="fas fa-history"></i> View Complete History
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nodes Stats Modal -->
+<div class="modal fade" id="nodesStatsModal" tabindex="-1" aria-labelledby="nodesStatsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="nodesStatsModalLabel">Honeypot Nodes</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center align-items-center mb-4">
+          <div class="stats-large-icon text-primary">
+            <i class="fas fa-server fa-4x"></i>
+          </div>
+          <div class="stats-large-value ms-4">
+            <h1 class="display-4">{{ stats.total_nodes }}</h1>
+            <p class="lead">Active Honeypot Nodes</p>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-primary text-white">
+            <h6 class="mb-0">Node Activity</h6>
+          </div>
+          <div class="card-body">
+            <ul class="list-group">
+              {% for node in stats.node_activity %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ node[0] }}
+                <span class="badge rounded-pill bg-primary">{{ node[1] }} logs</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        
+        <p class="text-center">
+          <a href="{{ url_for('admin_nodes') }}" class="btn btn-primary">
+            <i class="fas fa-cogs"></i> Manage Nodes
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attack Types Modal -->
+<div class="modal fade" id="attackTypesModal" tabindex="-1" aria-labelledby="attackTypesModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="attackTypesModalLabel">Attack Types Detected</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center align-items-center mb-4">
+          <div class="stats-large-icon text-danger">
+            <i class="fas fa-bug fa-4x"></i>
+          </div>
+          <div class="stats-large-value ms-4">
+            <h1 class="display-4">{{ stats.attack_types|length }}</h1>
+            <p class="lead">Distinct Attack Types</p>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-danger text-white">
+            <h6 class="mb-0">Attack Type Distribution</h6>
+          </div>
+          <div class="card-body">
+            <ul class="list-group">
+              {% for attack_type in stats.attack_types %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ attack_type[0] }}
+                <span class="badge rounded-pill bg-danger">{{ attack_type[1] }} instances</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Severity Stats Modal -->
+<div class="modal fade" id="severityStatsModal" tabindex="-1" aria-labelledby="severityStatsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="severityStatsModalLabel">Threat Severity Analysis</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center align-items-center mb-4">
+          <div class="stats-large-icon text-success">
+            <i class="fas fa-shield-alt fa-4x"></i>
+          </div>
+          <div class="stats-large-value ms-4">
+            {% set high_count = 0 %}
+            {% for severity in stats.severity_distribution %}
+                {% if severity[0] == 'high' %}
+                    {% set high_count = severity[1] %}
+                {% endif %}
+            {% endfor %}
+            <h1 class="display-4">{{ high_count }}</h1>
+            <p class="lead">High Severity Threats</p>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-success text-white">
+            <h6 class="mb-0">Severity Distribution</h6>
+          </div>
+          <div class="card-body">
+            <ul class="list-group">
+              {% for severity in stats.severity_distribution %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ severity[0] }}
+                <span class="badge rounded-pill bg-{{ 'danger' if severity[0] == 'high' else 'warning' if severity[0] == 'medium' else 'info' }}">
+                  {{ severity[1] }} instances
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Welcome Banner -->
@@ -169,8 +350,9 @@
                     {% endfor %}
                 ],
                 backgroundColor: [
-                    '#fd5d93', '#ff8d72', '#1d8cf8', '#00f2c3', 
-                    '#e14eca', '#6610f2', '#11cdef', '#fb6340'
+                    '#4FC3F7', '#2196F3', '#03A9F4', '#00BCD4', 
+                    '#009688', '#4CAF50', '#8BC34A', '#CDDC39',
+                    '#FFC107', '#FF9800', '#FF5722', '#F44336'
                 ]
             }]
         };
@@ -207,8 +389,8 @@
                     {{ node[1] }},
                     {% endfor %}
                 ],
-                backgroundColor: '#1d8cf8',
-                borderColor: '#1d8cf8',
+                backgroundColor: 'rgba(33, 150, 243, 0.8)',
+                borderColor: '#1976D2',
                 borderWidth: 1
             }]
         };
