@@ -1,0 +1,19 @@
+[2025-04-30 09:28:31.783735] Honeypot started on port 2222...
+[2025-04-30 09:32:09.698586] New connection from ('127.0.0.1', 63659)
+[2025-04-30 09:32:25.519049] Attempted login with a/n
+[2025-04-30 09:32:46.994369] New connection from ('127.0.0.1', 63673)
+[2025-04-30 09:32:48.903743] Attempted login with h/j
+[2025-04-30 09:34:50.147972] New connection from ('127.0.0.1', 63720)
+[2025-04-30 09:34:56.241681] Attempted login with j/
+[2025-04-30 09:45:32.466370] New connection from ('127.0.0.1', 63992)
+[2025-04-30 09:45:34.192506] Attempted login with h/j
+[2025-04-30 09:51:51.373296] Honeypot started on port 2222...
+[2025-04-30 09:52:06.794334] New connection from ('127.0.0.1', 63782)
+[2025-04-30 09:52:09.837232] Attempted login with y/i
+[2025-04-30 22:35:46.817243] Honeypot started on port 2222...
+[2025-04-30 23:04:26.701220] Honeypot started on port 2222...
+[2025-04-30 23:05:25.838015] New connection from ('127.0.0.1', 50802)
+[2025-04-30 23:05:28.083604] Attempted login with h/j
+[2025-05-05 13:53:12.210784] Honeypot started on port 2222...
+[2025-05-05 13:54:24.020003] New connection from ('127.0.0.1', 50248)
+[2025-05-05 13:54:26.264093] Attempted login with y/u
