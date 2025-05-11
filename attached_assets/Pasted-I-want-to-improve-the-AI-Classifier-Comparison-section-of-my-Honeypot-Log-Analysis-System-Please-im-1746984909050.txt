@@ -1,0 +1,57 @@
+I want to improve the AI Classifier Comparison section of my Honeypot Log Analysis System. Please implement the following changes while keeping all existing functionality and UI structure intact. The final result must also be compatible with local execution in PyCharm (with relative paths and no external paid dependencies).
+
+🛠️ TASK 1: Upgrade the Graph Visualizations
+Replace current comparison plots (accuracy, time per log, false positives) with visually modern, themed charts that match the app’s dark UI.
+
+Use Chart.js or a Bootstrap-compatible visualization library to create the graphs dynamically in the frontend.
+
+The charts should:
+
+Use the dark theme background
+
+Have color styles consistent with the rest of the app (e.g., neon blue, green, red accents)
+
+Be interactive/responsive if possible (tooltip on hover, etc.)
+
+🛠️ TASK 2: Refactor Comparison Narratives to Emphasize Rule-Based Strengths
+Update the comparison summary so it highlights the real-world advantages of rule-based classification, especially in cybersecurity:
+
+✅ Add these advantages to the "Rule-Based Classifier" section:
+
+Transparent and explainable (good for audits and legal use)
+
+Lightweight and fast, ideal for edge computing and resource-constrained systems
+
+Requires no labeled training data
+
+Extremely low false positives on known attack patterns
+
+❌ Remove or soften limitations like:
+
+“Less flexible to new patterns” → replace with: “Requires updates for novel patterns (which improves security analyst control)”
+
+✅ For the "ML Baseline Classifier", you can still show:
+
+Better generalization in unknown pattern scenarios
+
+Slightly higher accuracy in some edge cases
+But emphasize its tradeoffs like longer processing time and complexity.
+
+🛠️ TASK 3: Local Compatibility
+Ensure that:
+
+All updated comparison charts still appear under /ml_comparison route
+
+Any frontend additions use relative paths and static assets that can be downloaded and run in PyCharm
+
+No external cloud-only service dependencies are introduced
+
+Charts and reports are saved to a folder like static/comparison_results/ locally
+
+Please respond with:
+
+Confirmation of updated chart integration
+
+Exact files or components updated (e.g., ml_comparison.html, ml_compare.py)
+
+Screenshot of the new comparison UI with upgraded visuals
