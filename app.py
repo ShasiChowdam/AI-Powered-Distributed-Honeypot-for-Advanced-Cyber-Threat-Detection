@@ -563,5 +563,101 @@ def api_stats():
     
     return jsonify(api_stats)
 
+@app.route("/ml_comparison")
+def ml_comparison():
+    """Show the ML comparison page."""
+    # Check if there are any existing comparison results
+    comparison_dir = os.path.join(os.path.dirname(__file__), 'static', 'comparison_results')
+    os.makedirs(comparison_dir, exist_ok=True)
+    
+    # Find the most recent results if they exist
+    report_path = None
+    chart_path = None
+    results_path = None
+    
+    report_files = [f for f in os.listdir(comparison_dir) if f.startswith('evaluation_report_')]
+    if report_files:
+        report_files.sort(reverse=True)  # Sort by name (which includes timestamp)
+        report_filename = report_files[0]
+        report_path = os.path.join(comparison_dir, report_filename)
+        
+        # Find matching chart
+        timestamp = report_filename.split('evaluation_report_')[1].split('.md')[0]
+        chart_filename = f"comparison_chart_{timestamp}.png"
+        if os.path.exists(os.path.join(comparison_dir, chart_filename)):
+            chart_path = os.path.join(comparison_dir, chart_filename)
+        
+        # Find matching results
+        results_filename = f"comparison_results_{timestamp}.json"
+        if os.path.exists(os.path.join(comparison_dir, results_filename)):
+            results_path = os.path.join(comparison_dir, results_filename)
+            with open(results_path, 'r') as f:
+                results = json.load(f)
+            
+            return render_template(
+                'ml_comparison.html', 
+                report_path=report_path,
+                report_filename=report_filename,
+                chart_path=chart_path,
+                chart_filename=chart_filename,
+                results=results,
+                attack_types=ml_compare.ATTACK_TYPES
+            )
+    
+    # If no results exist yet
+    return render_template('ml_comparison.html', report_path=None)
+
+@app.route("/run_ml_comparison", methods=["POST"])
+def run_ml_comparison():
+    """Run ML comparison and display results."""
+    try:
+        # Get parameters from form
+        num_samples = int(request.form.get('samples', 100))
+        test_size = float(request.form.get('test_size', 0.3))
+        seed = int(request.form.get('seed', 42))
+        
+        # Run comparison
+        results, report_path, chart_path = ml_compare.run_comparison(
+            num_samples=num_samples,
+            test_size=test_size,
+            seed=seed
+        )
+        
+        # Move files to static directory for web access
+        static_dir = os.path.join(os.path.dirname(__file__), 'static', 'comparison_results')
+        os.makedirs(static_dir, exist_ok=True)
+        
+        # Get filenames
+        report_filename = os.path.basename(report_path)
+        chart_filename = os.path.basename(chart_path)
+        results_filename = os.path.basename(os.path.dirname(report_path)) + f"/comparison_results_{report_filename.split('evaluation_report_')[1].split('.md')[0]}.json"
+        
+        # Copy files if not already in static directory
+        if not os.path.dirname(report_path) == static_dir:
+            import shutil
+            shutil.copy(report_path, os.path.join(static_dir, report_filename))
+            shutil.copy(chart_path, os.path.join(static_dir, chart_filename))
+            
+            # Save results as JSON for the template
+            with open(os.path.join(static_dir, os.path.basename(results_filename)), 'w') as f:
+                json.dump(results, f, indent=2)
+        
+        flash('ML comparison completed successfully!', 'success')
+        
+        return render_template(
+            'ml_comparison.html', 
+            report_path=report_path,
+            report_filename=report_filename,
+            chart_path=chart_path,
+            chart_filename=chart_filename,
+            results=results,
+            attack_types=ml_compare.ATTACK_TYPES
+        )
+        
+    except Exception as e:
+        logger.error(f"Error running ML comparison: {str(e)}")
+        flash(f'Error running ML comparison: {str(e)}', 'danger')
+        return redirect(url_for('ml_comparison'))
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

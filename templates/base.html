@@ -118,6 +118,12 @@
                             <p>Search Logs</p>
                         </a>
                     </li>
+                    <li class="{% if '/ml_comparison' in request.path %}active{% endif %}">
+                        <a href="{{ url_for('ml_comparison') }}">
+                            <i class="tim-icons icon-chart-bar-32"></i>
+                            <p>ML Comparison</p>
+                        </a>
+                    </li>
                 </ul>
                 
                 <!-- Hidden form for process logs -->
