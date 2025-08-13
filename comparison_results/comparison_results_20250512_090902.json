@@ -1,0 +1,88 @@
+{
+  "rule_based": {
+    "accuracy": 0.7931034482758621,
+    "time_per_log_ms": 0.07510185241699219,
+    "false_positives": 0,
+    "confusion_matrix": {
+      "SSH Brute Force": {
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 27
+      },
+      "SQL Injection Attempt": {
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 2,
+        "true_negative": 26
+      },
+      "Command Injection": {
+        "true_positive": 3,
+        "false_positive": 0,
+        "false_negative": 1,
+        "true_negative": 25
+      },
+      "Cross-Site Scripting (XSS)": {
+        "true_positive": 7,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 22
+      },
+      "Port Scanning": {
+        "true_positive": 6,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 23
+      },
+      "Malware Upload": {
+        "true_positive": 4,
+        "false_positive": 0,
+        "false_negative": 3,
+        "true_negative": 22
+      }
+    }
+  },
+  "ml_baseline": {
+    "accuracy": 0.9655172413793104,
+    "time_per_log_ms": 0.35897616682381467,
+    "false_positives": 1,
+    "confusion_matrix": {
+      "SSH Brute Force": {
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 27
+      },
+      "SQL Injection Attempt": {
+        "true_positive": 3,
+        "false_positive": 1,
+        "false_negative": 0,
+        "true_negative": 25
+      },
+      "Command Injection": {
+        "true_positive": 4,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 25
+      },
+      "Cross-Site Scripting (XSS)": {
+        "true_positive": 6,
+        "false_positive": 0,
+        "false_negative": 1,
+        "true_negative": 22
+      },
+      "Port Scanning": {
+        "true_positive": 6,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 23
+      },
+      "Malware Upload": {
+        "true_positive": 7,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 22
+      }
+    }
+  }
+}
